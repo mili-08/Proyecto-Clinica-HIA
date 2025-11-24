@@ -1,0 +1,39 @@
+name: CI/CD - Despliegue en Casa
+
+on:
+  push:
+    branches: [ "main" ] # Se activa con cualquier push a 'main'
+
+jobs:
+  deploy:
+    name: Despliegue a Host Local
+    runs-on: self-hosted # 👈 Ejecuta en el agente que acabas de configurar
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Sincronizar y Desplegar Infraestructura
+        run: |
+          echo "🚀 Iniciando despliegue automático..."
+          
+          cd /opt/Proyecto-Clinica/infra
+          git reset --hard HEAD
+          git pull origin main
+
+          # Actualizar también el código del Front y Back
+          echo "🔄 Sincronizando Submódulos..."
+          cd .. # Subimos a la raíz donde están los submódulos
+          git submodule update --init --recursive
+          cd infra # Volvemos a bajar a infra para ejecutar docker
+          
+          echo "🔄 Levantando TODO el stack (Infra + Apps) junto..."
+          
+          # COMANDO CORREGIDO: Cargamos ambos archivos a la vez (-f ... -f ...)
+          # Así Docker sabe que la DB y las Apps son amigos y no borra nada.
+          docker compose -f docker-compose.mysql-cluster.yml -f docker-compose.yml up -d --build --remove-orphans
+
+          echo "🧹 Limpiando imágenes viejas..."
+          docker image prune -f
+          
+          echo "✅ Despliegue completado."

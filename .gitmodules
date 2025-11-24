@@ -1,0 +1,6 @@
+[submodule "backend"]
+	path = backend
+	url = https://github.com/mili-08/Proyecto-backend-hia.git
+[submodule "frontend"]
+	path = frontend
+	url = https://github.com/mili-08/Proyecto-frontend-hia.git
